@@ -565,9 +565,10 @@ function setStatus(message){$('orderStatus').textContent=message;}
 async function sendOrder(){
  if(sending)return;
  if(!cart.length){alert('أضف منتجات للسلة أولًا');return;}
+ if(cart.some(c=>!Number.isSafeInteger(products[c.i]?.product_id)||products[c.i].product_id<=0)){alert('تعذر تحميل بيانات بعض المنتجات. حدّث الصفحة وأعد اختيار المنتجات قبل إرسال الطلب.');return;}
  const name=$('customerName').value.trim(),phone=$('customerPhone').value.trim(),area=$('customerArea').value,address=$('customerAddress').value.trim(),notes=$('customerNotes').value.trim();
  if(!name||!/^(?:0|\+20|0020)1[0125][0-9]{8}$/.test(phone)||!area||!address){alert('من فضلك أدخل الاسم ورقم موبايل مصري صحيح ومنطقة التوصيل والعنوان');return;}
- const t=totals(),items=cart.map(c=>{const p=products[c.i],weight=isWeightProduct(p),grams=weight?Math.round(c.qty*1000):null;return {name:p.name,quantity:weight?requestedWeightLabel(p,c.qty):c.qty,requested_quantity_kg:weight?c.qty:null,requested_grams:grams,unit:weight?'kg':(p.unit||'piece'),unit_price:Number(p.price),line_total:Math.round(Number(p.price)*c.qty*100)/100,price_is_estimated:weight};});
+ const t=totals(),items=cart.map(c=>{const p=products[c.i],weight=isWeightProduct(p),grams=weight?Math.round(c.qty*1000):null;return {product_id:p.product_id,name:p.name,quantity:weight?requestedWeightLabel(p,c.qty):c.qty,requested_quantity_kg:weight?c.qty:null,requested_grams:grams,unit:weight?'kg':(p.unit||'piece'),unit_price:Number(p.price),line_total:Math.round(Number(p.price)*c.qty*100)/100,price_is_estimated:weight};});
  const requestId=crypto.randomUUID();
  const payload={request_id:requestId,customer_name:name,customer_phone:phone,customer_area:area,customer_address:address,customer_notes:notes,items,subtotal:t.subtotal,delivery_fee:t.delivery,total:t.total,status:'pending_whatsapp'};
  const hasWeight=items.some(x=>x.price_is_estimated);
@@ -587,7 +588,7 @@ async function sendOrder(){
 async function fetchTable(path){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{apikey:SUPABASE_KEY}});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
 async function loadCategories(){try{categories=await fetchTable('categories?select=id,name&is_active=eq.true&order=id.asc');renderCategories();renderCategoryDetail();renderProducts();}catch(e){console.error('Categories error:',e);}}
 async function loadSubcategories(){try{subcategories=await fetchTable('subcategories?select=id,name,category_id&order=id.asc');renderCategories();renderCategoryDetail();renderProducts();}catch(e){console.error('Subcategories error:',e);}}
-async function loadProducts(){try{const data=await fetchTable('products?select=*&is_active=eq.true&order=id.asc');if(!data.length)return;products.splice(0,products.length,...data.map(p=>({name:p.name,category_id:p.category_id,subcategory_id:p.subcategory_id,price:Number(p.price),old_price:p.old_price??p.original_price??p.compare_at_price??null,sales_count:p.sales_count??null,unit:p.unit||'piece',image:p.image_url||''})));cart=[];refresh();}catch(e){console.error('Products error:',e);}}
+async function loadProducts(){try{const data=await fetchTable('products?select=*&is_active=eq.true&order=id.asc');if(!data.length)return;products.splice(0,products.length,...data.map(p=>({product_id:Number(p.id),name:p.name,category_id:p.category_id,subcategory_id:p.subcategory_id,price:Number(p.price),old_price:p.old_price??p.original_price??p.compare_at_price??null,sales_count:p.sales_count??null,unit:p.unit||'piece',image:p.image_url||''})));cart=[];refresh();}catch(e){console.error('Products error:',e);}}
 refresh();loadCategories();loadSubcategories();loadProducts();
 </script>
 </body></html>
