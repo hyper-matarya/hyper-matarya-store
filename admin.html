@@ -6,13 +6,14 @@
 <style>
 :root{font-family:system-ui,'Cairo',Tahoma,sans-serif;color:#202923;background:#f7f8f6}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:3px solid #187a45;padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:20px;margin:0;color:#b32228}main{max-width:1100px;margin:24px auto;padding:0 14px}.panel,.order{background:white;border:1px solid #e1e6e1;border-radius:13px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px #00000008}.panel{max-width:520px;margin:30px auto}label{display:block;margin:12px 0 5px;font-weight:650}input,select,button{font:inherit;border-radius:8px;padding:11px;width:100%;border:1px solid #ccd5ce}button{background:#187a45;color:#fff;border:0;cursor:pointer;font-weight:700}button:disabled{opacity:.55;cursor:wait}.secondary{background:#a7242c}.muted{color:#68736b;font-size:14px}.error{color:#a7242c}.success{color:#187a45}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.actions button{width:auto}.orders{display:grid;gap:14px}.order h2{font-size:17px;margin:0}.order p{margin:8px 0;overflow-wrap:anywhere}.order ul{padding-right:22px}.order li{margin:5px 0}.order select{max-width:240px}.status{font-weight:700;color:#187a45}.hidden{display:none!important}.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.filters select{max-width:230px}small{font-size:12px}a{color:#187a45}@media(min-width:850px){.orders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 20px}.metric{background:#fff;border:1px solid #e1e6e1;border-right:4px solid #187a45;border-radius:12px;padding:15px;box-shadow:0 2px 8px #00000008}.metric strong{display:block;font-size:15px}.metric .count{font-size:25px;font-weight:800;margin:7px 0 2px}.metric .amount{font-size:14px;color:#536259}.metric.cancelled{border-right-color:#a7242c}.metric.pending{border-right-color:#bd8a23}.metric.confirmed{border-right-color:#477b9a}@media(min-width:850px){.summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.invoice-box{margin-top:16px;padding:14px;border:1px solid #d7e7da;border-radius:12px;background:#f4f9f4}.invoice-box h3{margin:0 0 8px;font-size:16px}.invoice-box label{font-size:14px}.invoice-box input[type=checkbox]{width:auto;margin-left:8px;accent-color:#187a45}.invoice-box button{margin-top:10px}.invoice-box .invoice-line{padding:7px 0;border-bottom:1px solid #dce6dd}.invoice-box .invoice-total{font-size:19px;font-weight:800;color:#187a45}.invoice-box .invoice-result{margin-top:10px}.invoice-box .muted{font-size:13px}.invoice-box input[type=number]{direction:ltr;text-align:right}.order .paid-label{display:inline-block;color:#187a45;font-weight:800;padding:5px 10px;background:#eaf5ea;border-radius:7px}
 </style>
 </head>
 <body>
 <header><h1>هايبر المطرية | إدارة الطلبات</h1><button id="logout" class="secondary hidden" style="width:auto">تسجيل الخروج</button></header>
 <main>
 <section id="loginPanel" class="panel"><h2>دخول المسؤول</h2><p class="muted">الصفحة مخصصة لحسابات إدارة المتجر المعتمدة فقط.</p><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="loginButton" type="submit" style="margin-top:16px">تسجيل الدخول</button></form><p id="loginMessage" role="alert"></p></section>
-<section id="dashboard" class="hidden"><div class="top"><h2>طلبات العملاء</h2><div class="actions"><button id="reload">تحديث الطلبات</button></div></div><p class="muted">طلبات واتساب المسجلة لا تُعد مبيعات مؤكدة إلا بعد تغيير حالتها. تُعرض أحدث 100 طلب.</p><div id="summary" class="summary" aria-label="ملخص حالات الطلبات"></div><p class="muted">الملخص محسوب من أحدث 100 طلب محمّل فقط. المبيعات المنفذة هنا هي الطلبات المسجلة بحالة «تم التوصيل»، وليست إثباتًا للتحصيل المالي.</p><div class="filters"><label for="filter">الحالة:</label><select id="filter"><option value="all">كل الطلبات</option><option value="pending_whatsapp">جديد / انتظار واتساب</option><option value="confirmed">مؤكد</option><option value="delivered">تم التوصيل</option><option value="cancelled">ملغي</option></select></div><p id="dashboardMessage" role="status"></p><div id="orders" class="orders"></div></section>
+<section id="dashboard" class="hidden"><div class="top"><h2>طلبات العملاء</h2><div class="actions"><button id="reload">تحديث الطلبات</button></div></div><p class="muted">طلبات واتساب المسجلة لا تُعد مبيعات مؤكدة إلا بعد تغيير حالتها. تُعرض أحدث 100 طلب.</p><div id="summary" class="summary" aria-label="ملخص حالات الطلبات"></div><p class="muted">الملخص لأحدث 100 طلب فقط. تُعرض القيمة النهائية للطلبات ذات الفاتورة المعتمدة، والقيمة الأصلية لباقي الطلبات. التوصيل وحده ليس إثباتًا للتحصيل.</p><div class="filters"><label for="filter">الحالة:</label><select id="filter"><option value="all">كل الطلبات</option><option value="pending_whatsapp">جديد / انتظار واتساب</option><option value="confirmed">مؤكد</option><option value="delivered">تم التوصيل</option><option value="cancelled">ملغي</option></select></div><p id="dashboardMessage" role="status"></p><div id="orders" class="orders"></div></section>
 </main>
 <script>
 'use strict';
@@ -20,7 +21,7 @@ const SUPABASE_URL='https://mysycmmwpzgvyevclwvn.supabase.co';
 const SUPABASE_KEY='sb_publishable_3Mv4NoJU8kb4ffL2b6rYvA_DSAtOrp3';
 const $=id=>document.getElementById(id);
 const statusNames={pending_whatsapp:'جديد / انتظار واتساب',confirmed:'مؤكد',delivered:'تم التوصيل',cancelled:'ملغي'};
-let session=null,orders=[];
+let session=null,orders=[],settlements=new Map(),settlementsReady=false;
 function message(id,text,error=false){$(id).textContent=text;$(id).className=error?'error':'muted';}
 function headers(token){return {'apikey':SUPABASE_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'};}
 async function request(path,options={}){const res=await fetch(SUPABASE_URL+path,options);let data=null;try{data=await res.json();}catch{}if(!res.ok)throw new Error(data?.msg||data?.message||data?.error_description||data?.error||'تعذر الاتصال بالخادم');return data;}
@@ -32,9 +33,102 @@ function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard')
 function showLogin(){ $('dashboard').classList.add('hidden');$('logout').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value='';}
 function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;}
 function field(parent,label,value){const p=el('p');const strong=el('strong',label+' ');p.append(strong,document.createTextNode(String(value??'—')));parent.append(p);}
-function renderSummary(){const summary=$('summary');summary.replaceChildren();const money=n=>Number(n).toLocaleString('ar-EG',{maximumFractionDigits:2})+' جنيه';for(const [status,title] of [['pending_whatsapp','طلبات جديدة'],['confirmed','طلبات مؤكدة'],['delivered','تم التوصيل'],['cancelled','طلبات ملغية']]){const group=orders.filter(o=>o.status===status);const total=group.reduce((sum,o)=>sum+(Number(o.total)||0),0);const card=el('div',undefined,'metric '+(status==='pending_whatsapp'?'pending':status));card.append(el('strong',title),el('div',group.length,'count'),el('div','إجمالي القيمة: '+money(total),'amount'));summary.append(card);}}
-function render(){renderSummary();const list=$('orders');list.replaceChildren();const filtered=orders.filter(o=>$('filter').value==='all'||o.status===$('filter').value);if(!filtered.length){list.append(el('p','لا توجد طلبات في هذه الحالة.','muted'));return;}for(const o of filtered){const card=el('article',undefined,'order');const top=el('div',undefined,'top');top.append(el('h2','طلب '+String(o.request_id||'').slice(0,8)),el('span',statusNames[o.status]||o.status,'status'));card.append(top);field(card,'التاريخ:',o.created_at?new Date(o.created_at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—');field(card,'العميل:',o.customer_name);field(card,'الهاتف:',o.customer_phone);field(card,'المنطقة:',o.customer_area);field(card,'العنوان:',o.customer_address);if(o.customer_notes)field(card,'ملاحظات:',o.customer_notes);field(card,'المنتجات:',Number(o.subtotal||0).toLocaleString('ar-EG')+' جنيه');field(card,'التوصيل:',Number(o.delivery_fee||0).toLocaleString('ar-EG')+' جنيه');field(card,'الإجمالي:',Number(o.total||0).toLocaleString('ar-EG')+' جنيه');const items=el('ul');for(const item of Array.isArray(o.items)?o.items:[]){const name=item.name??item.product_name??item.title??'منتج';const qty=item.quantity??item.qty??1;items.append(el('li',name+' × '+qty));}card.append(items);const label=el('label','تغيير الحالة:');const sel=el('select');for(const [value,title] of Object.entries(statusNames)){const opt=el('option',title);opt.value=value;sel.append(opt);}sel.value=o.status;sel.setAttribute('aria-label','حالة طلب '+String(o.request_id||'').slice(0,8));sel.addEventListener('change',async()=>{const next=sel.value;sel.disabled=true;try{const token=await accessToken();const updated=await request('/rest/v1/store_order_requests?request_id=eq.'+encodeURIComponent(o.request_id)+'&select=request_id,status',{method:'PATCH',headers:{...headers(token),'Prefer':'return=representation'},body:JSON.stringify({status:next})});if(!Array.isArray(updated)||updated.length!==1)throw new Error('لم يتم تحديث الطلب');o.status=next;message('dashboardMessage','تم تحديث حالة الطلب '+String(o.request_id).slice(0,8));render();}catch(err){sel.value=o.status;message('dashboardMessage','فشل التحديث: '+err.message,true);}finally{sel.disabled=false;}});label.append(sel);card.append(label);list.append(card);}}
-async function loadOrders(){message('dashboardMessage','جارٍ تحميل الطلبات...');try{const token=await accessToken();const data=await request('/rest/v1/store_order_requests?select=*&order=created_at.desc&limit=100',{headers:headers(token)});if(!Array.isArray(data))throw new Error('استجابة غير متوقعة');orders=data;message('dashboardMessage','عدد الطلبات المعروضة: '+orders.length);render();}catch(err){orders=[];render();message('dashboardMessage','تعذر تحميل الطلبات: '+err.message,true);}}
+
+const money=n=>Number(n||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2})+' جنيه';
+function hasProductIds(o){return Array.isArray(o.items)&&o.items.length>0&&o.items.every(x=>Number.isSafeInteger(Number(x.product_id))&&Number(x.product_id)>0)&&new Set(o.items.map(x=>Number(x.product_id))).size===o.items.length;}
+async function rpc(name,body){const token=await accessToken();return request('/rest/v1/rpc/'+name,{method:'POST',headers:headers(token),body:JSON.stringify(body)});}
+function renderSummary(){
+ const summary=$('summary');summary.replaceChildren();
+ for(const [status,title] of [['pending_whatsapp','طلبات جديدة'],['confirmed','طلبات مؤكدة'],['delivered','تم التوصيل'],['cancelled','طلبات ملغية']]){
+  const group=orders.filter(o=>o.status===status);const total=group.reduce((sum,o)=>sum+(Number(settlements.get(o.request_id)?.final_total??o.total)||0),0);
+  const card=el('div',undefined,'metric '+(status==='pending_whatsapp'?'pending':status));card.append(el('strong',title),el('div',group.length,'count'),el('div','إجمالي القيمة: '+money(total),'amount'));summary.append(card);
+ }
+ const paid=el('div',undefined,'metric');paid.append(el('strong','التحصيل المعتمد'),el('div',settlementsReady?settlements.size:'—','count'),el('div',settlementsReady?money([...settlements.values()].reduce((s,x)=>s+Number(x.paid_amount),0)):'تعذر قراءة سجل التحصيل','amount'));summary.append(paid);
+}
+function invoiceDetails(parent,data){
+ const lines=el('ul');
+ for(const item of data.final_items||[]){const qty=item.unit==='kg'?String(item.actual_grams)+' جم':String(item.actual_quantity)+' قطعة';lines.append(el('li',item.name+' × '+qty+' — '+money(item.line_total)));}
+ parent.append(lines);field(parent,'المنتجات:',money(data.final_subtotal));field(parent,'التوصيل:',money(data.final_delivery_fee));parent.append(el('p','الإجمالي النهائي: '+money(data.final_total),'invoice-total'));
+}
+function invoiceForm(o){
+ const panel=el('section',undefined,'invoice-box');panel.append(el('h3','الفاتورة النهائية والتحصيل'),el('p','عدّل الكمية الفعلية لكل منتج. صفر يعني عدم تسليم الصنف. راجع أي تغير في السعر مع العميل قبل اعتماد الدفع.','muted'));
+ const inputs=[];
+ for(const item of o.items){
+  const row=el('div',undefined,'invoice-line');const weight=item.unit==='kg'||item.price_is_estimated===true;
+  const label=el('label',(item.name||'منتج')+' — '+(weight?'الوزن الفعلي بالجرام':'الكمية الفعلية بالقطعة'));
+  const input=el('input');input.type='number';input.inputMode='numeric';input.min='0';input.max='999999';input.step='1';input.value=String(weight?(item.requested_grams??Math.round(Number(item.requested_quantity_kg||0)*1000)):Number(item.quantity??item.qty??1));input.required=true;
+  label.append(input);row.append(label);panel.append(row);inputs.push({product_id:Number(item.product_id),input});
+ }
+ let deliveryInput=null;
+ if(o.customer_area==='منطقة أخرى داخل المطرية'){const label=el('label','رسوم التوصيل المتفق عليها (جنيه)');deliveryInput=el('input');deliveryInput.type='number';deliveryInput.min='0';deliveryInput.step='0.01';deliveryInput.required=true;deliveryInput.value='';label.append(deliveryInput);panel.append(label);}
+ const previewButton=el('button','معاينة الفاتورة النهائية');previewButton.type='button';
+ const result=el('div',undefined,'invoice-result');const status=el('p',undefined,'muted');status.setAttribute('role','status');
+ const payment=el('div',undefined,'hidden');const amountLabel=el('label','المبلغ المحصل فعليًا (جنيه)');const amount=el('input');amount.type='number';amount.min='0';amount.step='0.01';amount.required=true;amountLabel.append(amount);
+ const checkLabel=el('label');const check=el('input');check.type='checkbox';checkLabel.append(check,document.createTextNode('تم تسليم الطلب وتحصيل كامل المبلغ بالفعل'));
+ const settleButton=el('button','اعتماد التحصيل والتسليم');settleButton.type='button';settleButton.disabled=true;payment.append(amountLabel,checkLabel,settleButton);
+ panel.append(previewButton,result,payment,status);
+ let preview=null,version=0,busy=false;
+ const controls=[...inputs.map(x=>x.input),...(deliveryInput?[deliveryInput]:[])];
+ function updateButton(){settleButton.disabled=busy||!preview||!check.checked||amount.value.trim()===''||!amount.checkValidity()||Number(amount.value)!==Number(preview.final_total);}
+ function invalidate(){version++;preview=null;result.replaceChildren();payment.classList.add('hidden');check.checked=false;amount.value='';status.textContent='أعد المعاينة بعد تعديل الكميات أو التوصيل.';updateButton();}
+ for(const input of controls)input.addEventListener('input',invalidate);
+ amount.addEventListener('input',updateButton);check.addEventListener('change',updateButton);
+ function payload(){
+  if(controls.some(x=>!x.checkValidity()||x.value.trim()===''))throw new Error('راجع الكميات ورسوم التوصيل.');
+  return {p_order_id:o.request_id,p_items:inputs.map(x=>({product_id:x.product_id,actual_quantity:Number(x.input.value)})),p_delivery_fee:deliveryInput?Number(deliveryInput.value):null};
+ }
+ function lock(value){busy=value;previewButton.disabled=value;for(const x of controls)x.disabled=value;amount.disabled=value;check.disabled=value;updateButton();}
+ previewButton.addEventListener('click',async()=>{
+  if(busy)return;invalidate();const currentVersion=version;
+  try{const body=payload();lock(true);status.textContent='جارٍ حساب الفاتورة من قاعدة البيانات...';
+   const data=await rpc('admin_preview_order',body);
+   if(currentVersion!==version)return;
+   if(!data?.success||data.settled!==false||!Number.isFinite(Number(data.final_total)))throw new Error('استجابة فاتورة غير صالحة.');
+   preview=data;invoiceDetails(result,data);payment.classList.remove('hidden');status.textContent='راجع الفاتورة، ثم أدخل المبلغ المحصل بعد التسليم.';
+  }catch(e){status.textContent='تعذر المعاينة: '+e.message;}finally{lock(false);}
+ });
+ settleButton.addEventListener('click',async()=>{
+  if(busy||!preview||!check.checked||settleButton.disabled)return;
+  if(!window.confirm('تأكيد تسليم الطلب وتحصيل '+money(preview.final_total)+'؟ لن يمكن اعتماد الفاتورة مرتين.'))return;
+  try{const body=payload();body.p_delivery_fee=Number(preview.final_delivery_fee);body.p_paid_amount=Number(amount.value);lock(true);status.textContent='جارٍ اعتماد التحصيل...';
+   const data=await rpc('admin_settle_order',body);
+   if(!data?.success||data.settled!==true)throw new Error('لم يصل تأكيد الاعتماد. حدّث الطلبات للتحقق.');
+   await loadOrders();message('dashboardMessage','تم اعتماد الفاتورة والتحصيل والتسليم: '+money(data.final_total));
+  }catch(e){invalidate();status.textContent='لم يتم تأكيد الحفظ: '+e.message+' — حدّث الطلبات قبل إعادة المحاولة.';}finally{lock(false);}
+ });
+ return panel;
+}
+function render(){
+ renderSummary();const list=$('orders');list.replaceChildren();const filtered=orders.filter(o=>$('filter').value==='all'||o.status===$('filter').value);
+ if(!filtered.length){list.append(el('p','لا توجد طلبات في هذه الحالة.','muted'));return;}
+ for(const o of filtered){
+  const saved=settlements.get(o.request_id),eligible=hasProductIds(o);
+  const card=el('article',undefined,'order'),top=el('div',undefined,'top');
+  top.append(el('h2','طلب '+String(o.request_id||'').slice(0,8)),el('span',statusNames[o.status]||o.status,'status'));card.append(top);
+  field(card,'التاريخ:',o.created_at?new Date(o.created_at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—');
+  field(card,'العميل:',o.customer_name);field(card,'الهاتف:',o.customer_phone);field(card,'المنطقة:',o.customer_area);field(card,'العنوان:',o.customer_address);if(o.customer_notes)field(card,'ملاحظات:',o.customer_notes);
+  field(card,'إجمالي الطلب الأصلي:',money(o.total));field(card,'المنتجات الأصلية:',money(o.subtotal));field(card,'التوصيل الأصلي:',money(o.delivery_fee));
+  const items=el('ul');for(const item of Array.isArray(o.items)?o.items:[]){items.append(el('li',(item.name??item.product_name??item.title??'منتج')+' × '+(item.quantity??item.qty??1)));}card.append(items);
+  if(saved){const panel=el('section',undefined,'invoice-box');panel.append(el('span','تم اعتماد التحصيل','paid-label'));invoiceDetails(panel,saved);field(panel,'المبلغ المحصل:',money(saved.paid_amount));field(panel,'تاريخ الاعتماد:',new Date(saved.settled_at).toLocaleString('ar-EG'));card.append(panel);list.append(card);continue;}
+  if(!settlementsReady){card.append(el('p','تعذر التحقق من التحصيل؛ التعديل موقوف حتى تحديث الطلبات.','error'));list.append(card);continue;}
+  if(!eligible)card.append(el('p','طلب قديم أو غير مكتمل أرقام المنتجات: لا يدعم اعتماد الفاتورة الجديدة أو المكافآت.','muted'));
+  if(o.status==='delivered'){card.append(el('p','تم التوصيل دون فاتورة تحصيل معتمدة. لا يُعد مؤهلًا للمكافآت.','muted'));list.append(card);continue;}
+  const label=el('label','تغيير الحالة:');const sel=el('select');
+  const options=eligible?['pending_whatsapp','confirmed','cancelled']:Object.keys(statusNames);
+  for(const value of options){const opt=el('option',statusNames[value]);opt.value=value;sel.append(opt);}sel.value=o.status;sel.setAttribute('aria-label','حالة طلب '+String(o.request_id||'').slice(0,8));
+  sel.addEventListener('change',async()=>{
+   const next=sel.value;sel.disabled=true;
+   try{const token=await accessToken();const updated=await request('/rest/v1/store_order_requests?request_id=eq.'+encodeURIComponent(o.request_id)+'&status=eq.'+encodeURIComponent(o.status)+'&select=request_id,status',{method:'PATCH',headers:{...headers(token),'Prefer':'return=representation'},body:JSON.stringify({status:next})});if(!Array.isArray(updated)||updated.length!==1)throw new Error('لم يتم تحديث الطلب، حدّث القائمة.');o.status=next;message('dashboardMessage','تم تحديث حالة الطلب '+String(o.request_id).slice(0,8));render();}catch(err){sel.value=o.status;message('dashboardMessage','فشل التحديث: '+err.message,true);}finally{sel.disabled=false;}
+  });
+  label.append(sel);card.append(label);if(eligible&&o.status==='confirmed')card.append(invoiceForm(o));list.append(card);
+ }
+}
+async function loadOrders(){
+ message('dashboardMessage','جارٍ تحميل الطلبات...');settlementsReady=false;settlements=new Map();
+ try{const token=await accessToken();const data=await request('/rest/v1/store_order_requests?select=*&order=created_at.desc&limit=100',{headers:headers(token)});if(!Array.isArray(data))throw new Error('استجابة غير متوقعة');orders=data;
+  try{const paid=await rpc('admin_read_order_settlements',{p_order_ids:orders.map(o=>o.request_id)});if(!Array.isArray(paid))throw new Error('استجابة تحصيل غير متوقعة');settlements=new Map(paid.map(x=>[x.order_id,x]));settlementsReady=true;message('dashboardMessage','عدد الطلبات المعروضة: '+orders.length);}catch(err){message('dashboardMessage','تم تحميل الطلبات، لكن تعذر التحقق من التحصيل: '+err.message,true);}render();
+ }catch(err){orders=[];render();message('dashboardMessage','تعذر تحميل الطلبات: '+err.message,true);}
+}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;message('loginMessage','جارٍ تسجيل الدخول...');try{const data=await request('/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});saveSession({...data,expires_at:Math.floor(Date.now()/1000)+data.expires_in});await verifyAdmin();$('password').value='';showDashboard();await loadOrders();}catch(err){clearSession();message('loginMessage',err.message,true);}finally{$('loginButton').disabled=false;}});
 $('logout').addEventListener('click',async()=>{const old=session;clearSession();showLogin();message('loginMessage','تم تسجيل الخروج');if(old?.access_token){try{await request('/auth/v1/logout',{method:'POST',headers:headers(old.access_token)});}catch{}}});
 $('reload').addEventListener('click',loadOrders);$('filter').addEventListener('change',render);
