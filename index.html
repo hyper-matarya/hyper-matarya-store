@@ -347,7 +347,7 @@ const walletPreview=new URLSearchParams(location.search).get('wallet-preview')==
 const WALLET_SESSION_KEY='hyper_customer_session_v1';
 let checkoutWalletState={mode:walletPreview?'demo':'off',available:walletPreview?50:0,phone:null,redeem:walletPreview},walletLoadBusy=false;
 function checkoutPhone(value){const s=String(value||'').trim().replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632)).replace(/[۰-۹]/g,x=>String(x.charCodeAt(0)-1776)).replace(/[\s()-]/g,'');if(/^01[0125][0-9]{8}$/.test(s))return '+2'+s;if(/^201[0125][0-9]{8}$/.test(s))return '+'+s;if(/^\+201[0125][0-9]{8}$/.test(s))return s;if(/^00201[0125][0-9]{8}$/.test(s))return '+'+s.slice(2);return null;}
-async function walletApi(path,body,token){const response=await fetch(SUPABASE_URL+path,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body||{}),cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);return response.json();}
+async function walletApi(path,body,token){const response=await fetch(SUPABASE_URL+path,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body||{}),cache:'no-store',...(path.includes('hyper_customer_checkout')||typeof AbortSignal.timeout!=='function'?{}:{signal:AbortSignal.timeout(7000)})});if(!response.ok)throw Error('HTTP '+response.status);return response.json();}
 async function checkoutToken(){let s;try{s=JSON.parse(localStorage.getItem(WALLET_SESSION_KEY)||'null');}catch{return null;}if(!s?.access_token||!s?.refresh_token)return null;if(Number(s.expires_at)>Date.now()/1000+90)return s.access_token;const next=await walletApi('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(!next?.access_token||!next?.refresh_token)throw Error('Session refresh failed');try{localStorage.setItem(WALLET_SESSION_KEY,JSON.stringify({access_token:next.access_token,refresh_token:next.refresh_token,expires_at:next.expires_at||Math.floor(Date.now()/1000)+next.expires_in}));}catch{}return next.access_token;}
 function walletLimit(t=totals()){const w=checkoutWalletState;return w.redeem&&(w.mode==='demo'||w.mode==='customer'&&checkoutPhone($('customerPhone').value)===w.phone)?Math.max(0,Math.floor(Math.min(w.available,t.subtotal)*100+1e-6)/100):0;}
 function selectedWallet(t=totals()){const input=$('walletAmount'),n=Number(input.value);return input.value.trim()!==''&&Number.isFinite(n)&&n>=0&&n<=walletLimit(t)&&Math.abs(n*100-Math.round(n*100))<1e-6?Math.round(n*100)/100:0;}
@@ -603,21 +603,23 @@ async function sendOrder(){
  const hasWeight=items.some(x=>x.price_is_estimated);
  let message='طلب من متجر هايبر المطرية\nرقم الطلب: '+requestId+'\n'+items.map(x=>x.name+' × '+x.quantity+' = '+money(x.line_total)+' جنيه'+(x.price_is_estimated?' (تقديري، والنهائي بعد الوزن)':'')).join('\n')+'\n'+(hasWeight?'إجمالي المنتجات التقديري: ':'إجمالي المنتجات: ')+money(t.subtotal)+' جنيه\nمصاريف التوصيل: '+(t.delivery?money(t.delivery)+' جنيه':'مجاني')+'\n'+(hasWeight?'الإجمالي التقديري قبل الوزن النهائي: ':'الإجمالي النهائي: ')+money(t.total)+' جنيه\nاسم العميل: '+name+'\nالموبايل: '+phone+'\nالمنطقة: '+area+'\nالعنوان: '+address+(notes?'\nملاحظات: '+notes:'')+'\nيرجى تأكيد الوزن الفعلي والسعر النهائي والتوافر والتوصيل.';
  // افتح نافذة واتساب مباشرة من ضغطة المستخدم لتجنب حظر النوافذ المنبثقة على الموبايل.
+ let orderSaved=false;
  const whatsappWindow=window.open('about:blank','_blank');
  sending=true;$('sendButton').disabled=true;setStatus('جارٍ تسجيل الطلب...');
  try{
   if(walletMember){const token=await checkoutToken();if(!token)throw Error('Customer session expired');const saved=await walletApi('/rest/v1/rpc/hyper_customer_checkout',{p_order:payload,p_wallet_amount:walletAmount},token);if(saved?.request_id!==requestId||Number(saved.wallet_reserved)!==walletAmount)throw Error('Order confirmation missing');if(walletAmount>0)message+='\nالتحويشة المحجوزة: '+money(saved.wallet_reserved)+' جنيه\nالمطلوب تحصيله تقديريًا بعد التحويشة: '+money(saved.cash_estimate)+' جنيه (بعد تأكيد الوزن والتوصيل).';}
   else {if(walletAmount>0)throw Error('Verified account required');const response=await fetch(SUPABASE_URL+'/rest/v1/store_order_requests',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});if(!response.ok)throw Error('HTTP '+response.status+' '+(await response.text()).slice(0,180));}
-  setStatus('تم تسجيل طلب مبدئي. افتح واتساب وأرسل الرسالة لتأكيد استلامه.');
+  orderSaved=true;setStatus('تم تسجيل طلب مبدئي. افتح واتساب وأرسل الرسالة لتأكيد استلامه.');
   const link=WHATSAPP_URL+encodeURIComponent(message);
   if(whatsappWindow&&!whatsappWindow.closed)whatsappWindow.location.href=link;else window.location.href=link;
  }catch(error){console.error('Order save failed:',error);if(whatsappWindow&&!whatsappWindow.closed)whatsappWindow.close();setStatus('تعذر تسجيل الطلب في قاعدة البيانات. لم يتم إرسال الطلب. حاول مرة أخرى أو تواصل مع خدمة العملاء.');alert('تعذر تسجيل الطلب حاليًا. لم يتم إرسال الطلب إلى واتساب. حاول مرة أخرى.');}
- finally{sending=false;$('sendButton').disabled=false;if(walletMember){$('walletAmount').value='0';loadCheckoutWallet();}}
+ finally{sending=false;$('sendButton').disabled=false;if(walletMember&&orderSaved){$('walletAmount').value='0';loadCheckoutWallet();}}
 }
 async function fetchTable(path){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{apikey:SUPABASE_KEY}});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
 async function loadCategories(){try{categories=await fetchTable('categories?select=id,name&is_active=eq.true&order=id.asc');renderCategories();renderCategoryDetail();renderProducts();}catch(e){console.error('Categories error:',e);}}
 async function loadSubcategories(){try{subcategories=await fetchTable('subcategories?select=id,name,category_id&order=id.asc');renderCategories();renderCategoryDetail();renderProducts();}catch(e){console.error('Subcategories error:',e);}}
 async function loadProducts(){try{const data=await fetchTable('products?select=*&is_active=eq.true&order=id.asc');if(!Array.isArray(data)||data.some(p=>!Number.isSafeInteger(p.id)||p.id<=0))throw Error('Invalid product IDs');products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,category_id:p.category_id,subcategory_id:p.subcategory_id,price:Number(p.price),old_price:p.old_price??p.original_price??p.compare_at_price??null,sales_count:p.sales_count??null,unit:p.unit||'piece',image:p.image_url||''})));cart=[];refresh();}catch(e){console.error('Products error:',e);}}
+if(walletPreview){$('sendButton').disabled=true;$('sendButton').textContent='معاينة فقط — إرسال الطلب معطل';}
 refresh();loadCategories();loadSubcategories();loadProducts();
 </script>
 </body></html>
