@@ -43,12 +43,12 @@ function renderSummary(){
   const group=orders.filter(o=>o.status===status);const total=group.reduce((sum,o)=>sum+(Number(settlements.get(o.request_id)?.final_total??o.total)||0),0);
   const card=el('div',undefined,'metric '+(status==='pending_whatsapp'?'pending':status));card.append(el('strong',title),el('div',group.length,'count'),el('div','إجمالي القيمة: '+money(total),'amount'));summary.append(card);
  }
- const paid=el('div',undefined,'metric');paid.append(el('strong','التحصيل المعتمد'),el('div',settlementsReady?settlements.size:'—','count'),el('div',settlementsReady?money([...settlements.values()].reduce((s,x)=>s+Number(x.paid_amount),0)):'تعذر قراءة سجل التحصيل','amount'));summary.append(paid);
+ const paid=el('div',undefined,'metric');paid.append(el('strong','التحصيل المعتمد بعد التحويشة'),el('div',settlementsReady?settlements.size:'—','count'),el('div',settlementsReady?money([...settlements.values()].reduce((s,x)=>s+Number(x.paid_amount),0)):'تعذر قراءة سجل التحصيل','amount'));summary.append(paid);
 }
 function invoiceDetails(parent,data){
  const lines=el('ul');
  for(const item of data.final_items||[]){const qty=item.unit==='kg'?String(item.actual_grams)+' جم':String(item.actual_quantity)+' قطعة';lines.append(el('li',item.name+' × '+qty+' — '+money(item.line_total)));}
- parent.append(lines);field(parent,'المنتجات:',money(data.final_subtotal));field(parent,'التوصيل:',money(data.final_delivery_fee));parent.append(el('p','الإجمالي النهائي: '+money(data.final_total),'invoice-total'));
+ parent.append(lines);field(parent,'المنتجات:',money(data.final_subtotal));field(parent,'التوصيل:',money(data.final_delivery_fee));parent.append(el('p','الإجمالي النهائي: '+money(data.final_total),'invoice-total'));field(parent,'التحويشة المستخدمة:',money(data.wallet_paid));parent.append(el('p','المطلوب تحصيله: '+money(data.cash_due),'invoice-total'));
 }
 function invoiceForm(o){
  const panel=el('section',undefined,'invoice-box');panel.append(el('h3','الفاتورة النهائية والتحصيل'),el('p','عدّل الكمية الفعلية لكل منتج. صفر يعني عدم تسليم الصنف. راجع أي تغير في السعر مع العميل قبل اعتماد الدفع.','muted'));
@@ -64,12 +64,12 @@ function invoiceForm(o){
  const previewButton=el('button','معاينة الفاتورة النهائية');previewButton.type='button';
  const result=el('div',undefined,'invoice-result');const status=el('p',undefined,'muted');status.setAttribute('role','status');
  const payment=el('div',undefined,'hidden');const amountLabel=el('label','المبلغ المحصل فعليًا (جنيه)');const amount=el('input');amount.type='number';amount.min='0';amount.step='0.01';amount.required=true;amountLabel.append(amount);
- const checkLabel=el('label');const check=el('input');check.type='checkbox';checkLabel.append(check,document.createTextNode('تم تسليم الطلب وتحصيل كامل المبلغ بالفعل'));
+ const checkLabel=el('label');const check=el('input');check.type='checkbox';checkLabel.append(check,document.createTextNode('تم تسليم الطلب وتحصيل المبلغ المطلوب بعد خصم التحويشة بالفعل'));
  const settleButton=el('button','اعتماد التحصيل والتسليم');settleButton.type='button';settleButton.disabled=true;payment.append(amountLabel,checkLabel,settleButton);
  panel.append(previewButton,result,payment,status);
  let preview=null,version=0,busy=false;
  const controls=[...inputs.map(x=>x.input),...(deliveryInput?[deliveryInput]:[])];
- function updateButton(){settleButton.disabled=busy||!preview||!check.checked||amount.value.trim()===''||!amount.checkValidity()||Number(amount.value)!==Number(preview.final_total);}
+ function updateButton(){settleButton.disabled=busy||!preview||!check.checked||amount.value.trim()===''||!amount.checkValidity()||Number(amount.value)!==Number(preview.cash_due);}
  function invalidate(){version++;preview=null;result.replaceChildren();payment.classList.add('hidden');check.checked=false;amount.value='';status.textContent='أعد المعاينة بعد تعديل الكميات أو التوصيل.';updateButton();}
  for(const input of controls)input.addEventListener('input',invalidate);
  amount.addEventListener('input',updateButton);check.addEventListener('change',updateButton);
@@ -83,17 +83,17 @@ function invoiceForm(o){
   try{const body=payload();lock(true);status.textContent='جارٍ حساب الفاتورة من قاعدة البيانات...';
    const data=await rpc('admin_preview_order',body);
    if(currentVersion!==version)return;
-   if(!data?.success||data.settled!==false||!Number.isFinite(Number(data.final_total)))throw new Error('استجابة فاتورة غير صالحة.');
+   if(!data?.success||data.settled!==false||!Number.isFinite(Number(data.final_total))||data.cash_due==null||data.wallet_paid==null||!Number.isFinite(Number(data.cash_due))||!Number.isFinite(Number(data.wallet_paid))||Number(data.cash_due)<0||Number(data.wallet_paid)<0||Math.round(Number(data.cash_due)*100)+Math.round(Number(data.wallet_paid)*100)!==Math.round(Number(data.final_total)*100))throw new Error('استجابة فاتورة غير صالحة.');
    preview=data;invoiceDetails(result,data);payment.classList.remove('hidden');status.textContent='راجع الفاتورة، ثم أدخل المبلغ المحصل بعد التسليم.';
   }catch(e){status.textContent='تعذر المعاينة: '+e.message;}finally{lock(false);}
  });
  settleButton.addEventListener('click',async()=>{
   if(busy||!preview||!check.checked||settleButton.disabled)return;
-  if(!window.confirm('تأكيد تسليم الطلب وتحصيل '+money(preview.final_total)+'؟ لن يمكن اعتماد الفاتورة مرتين.'))return;
+  if(!window.confirm('تأكيد تسليم الطلب وتحصيل '+money(preview.cash_due)+' واستخدام تحويشة بقيمة '+money(preview.wallet_paid)+'؟ لن يمكن اعتماد الفاتورة مرتين.'))return;
   try{const body=payload();body.p_delivery_fee=Number(preview.final_delivery_fee);body.p_paid_amount=Number(amount.value);lock(true);status.textContent='جارٍ اعتماد التحصيل...';
    const data=await rpc('admin_settle_order',body);
    if(!data?.success||data.settled!==true)throw new Error('لم يصل تأكيد الاعتماد. حدّث الطلبات للتحقق.');
-   await loadOrders();message('dashboardMessage','تم اعتماد الفاتورة والتحصيل والتسليم: '+money(data.final_total));
+   await loadOrders();message('dashboardMessage','تم اعتماد الفاتورة والتسليم. المحصل: '+money(data.cash_due)+' — التحويشة: '+money(data.wallet_paid));
   }catch(e){invalidate();status.textContent='لم يتم تأكيد الحفظ: '+e.message+' — حدّث الطلبات قبل إعادة المحاولة.';}finally{lock(false);}
  });
  return panel;
