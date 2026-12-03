@@ -308,7 +308,7 @@ body.search-mode .home-bestsellers,body.category-mode .home-bestsellers,body.che
    </div>
    <p class="checkout-confirm-note">الطلب والأسعار والتوافر يتم تأكيدهم من فريق الهايبر. الأصناف بالوزن سعرها النهائي بعد الميزان.</p>
    <div class="checkout-actions"><button id="sendButton" type="button" onclick="sendOrder()">إرسال الطلب عبر واتساب</button></div>
-   <p class="status" id="orderStatus" role="status" aria-live="polite"></p>
+   <p class="status" id="orderStatus" role="status" aria-live="polite"></p><div id="checkoutRecovery" hidden><p id="checkoutRecoveryText" class="checkout-confirm-note"></p><button type="button" id="checkoutCheck" onclick="checkPreviousOrder()">التحقق من الطلب السابق</button> <button type="button" id="checkoutNew" onclick="startNewOrder()">بدء طلب جديد</button></div>
   </section>
  </div>
 </section>
@@ -607,40 +607,58 @@ function renderCart(){
   document.body.classList.toggle('has-cart',cart.length>0);
   $('categoryCartBar').hidden=checkoutOpen||cart.length===0;}
 function setStatus(message){$('orderStatus').textContent=message;}
+const retryStorageKey='hyper_checkout_attempt_v2';
+function readRetryAttempt(){try{const a=JSON.parse(sessionStorage.getItem(retryStorageKey)||'null');if(a&&campaignUuid.test(a.id||'')&&campaignUuid.test(a.key||'')&&/^[a-f0-9]{64}$/.test(a.hash||'')&&typeof a.member==='boolean')return a;}catch{}return null;}
+let retryAttempt=readRetryAttempt();
+function persistRetry(a){retryAttempt=a;try{if(a)sessionStorage.setItem(retryStorageKey,JSON.stringify(a));else sessionStorage.removeItem(retryStorageKey);}catch{}updateRecovery();}
+function updateRecovery(){const box=$('checkoutRecovery');box.hidden=walletPreview||!retryAttempt;if(retryAttempt)$('checkoutRecoveryText').textContent=(retryAttempt.saved?'طلب سابق مسجل: ':'محاولة طلب تحتاج تأكيدًا: ')+retryAttempt.id;$('checkoutCheck').disabled=sending;$('checkoutNew').disabled=sending;}
+async function checkoutFingerprint(payload,member,wallet){const data={...payload};delete data.request_id;delete data.campaign_id;const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({data,member,wallet})));return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');}
+function startNewOrder(){if(sending||!retryAttempt||walletPreview)return;if(!window.confirm(retryAttempt.saved?'بدء طلب مستقل عن الطلب السابق؟':'قد يكون الطلب السابق محفوظًا. تحقق منه أولًا. هل تقصد بدء طلب مستقل رغم ذلك؟'))return;persistRetry(null);$('walletAmount').value='0';setStatus('يمكنك تجهيز طلب جديد.');loadCheckoutWallet();}
+async function checkPreviousOrder(){if(sending||!retryAttempt||walletPreview)return;const a=retryAttempt;sending=true;updateRecovery();$('sendButton').disabled=true;
+try{const token=a.member?await checkoutToken():null;if(a.member&&!token)throw Error('Session required');const d=await walletApi('/rest/v1/rpc/hyper_checkout_status',{p_order_id:a.id,p_retry_key:a.key},token);
+if(d?.found===true&&d.request_id===a.id){persistRetry({...a,saved:true});const labels={pending_whatsapp:'مسجل بانتظار واتساب',confirmed:'مؤكد',delivered:'تم التوصيل',cancelled:'ملغي'};setStatus('الطلب السابق '+a.id+' — '+(labels[d.status]||'مسجل')+'. تواصل مع الهايبر بهذا الرقم عند الحاجة.');}else setStatus('لم يصل تأكيد لهذه المحاولة. أعد المحاولة بنفس البيانات أو تواصل مع الهايبر قبل بدء طلب جديد.');
+}catch{setStatus('تعذر التحقق من الطلب السابق. لا تفترض أنه لم يُسجل.');}finally{sending=false;$('sendButton').disabled=false;updateRecovery();}}
 async function sendOrder(){
  if(sending)return;
  if(walletPreview){alert('هذه معاينة تجريبية فقط. افتح المتجر العادي لإرسال طلب حقيقي.');return;}
  if(walletLoadBusy){alert('جارٍ تحميل التحويشة. حاول مرة أخرى بعد اكتمال التحميل.');return;}
  if(!cart.length){alert('أضف منتجات للسلة أولًا');return;}
  if(cart.some(c=>!Number.isSafeInteger(products[c.i]?.id)||products[c.i].id<=0)){alert('لم يتم تحميل بيانات المنتجات من المتجر بعد. حدّث الصفحة وحاول مرة أخرى.');return;}
- const name=$('customerName').value.trim(),phone=$('customerPhone').value.trim(),area=$('customerArea').value,address=$('customerAddress').value.trim(),notes=$('customerNotes').value.trim();
- if(!name||!/^(?:0|\+20|0020)1[0125][0-9]{8}$/.test(phone)||!area||!address){alert('من فضلك أدخل الاسم ورقم موبايل مصري صحيح ومنطقة التوصيل والعنوان');return;}
+ const name=$('customerName').value.trim(),phone=checkoutPhone($('customerPhone').value),area=$('customerArea').value,address=$('customerAddress').value.trim(),notes=$('customerNotes').value.trim();
+ if(!name||!phone||!area||!address){alert('من فضلك أدخل الاسم ورقم موبايل مصري صحيح ومنطقة التوصيل والعنوان');return;}
  const t=totals(),items=cart.map(c=>{const p=products[c.i],weight=isWeightProduct(p),grams=weight?Math.round(c.qty*1000):null;return {product_id:p.id,name:p.name,quantity:weight?requestedWeightLabel(p,c.qty):c.qty,requested_quantity_kg:weight?c.qty:null,requested_grams:grams,unit:weight?'kg':(p.unit||'piece'),unit_price:Number(p.price),line_total:Math.round(Number(p.price)*c.qty*100)/100,price_is_estimated:weight};});
  const walletAmount=selectedWallet(t),walletMember=checkoutWalletState.mode==='customer'&&checkoutPhone(phone)===checkoutWalletState.phone;
  if($('walletAmount').value.trim()!==''&&Number($('walletAmount').value)!==walletAmount){alert('راجع مبلغ التحويشة قبل إرسال الطلب.');return;}
- const requestId=crypto.randomUUID();
- const payload={request_id:requestId,customer_name:name,customer_phone:phone,customer_area:area,customer_address:address,customer_notes:notes,items,subtotal:t.subtotal,delivery_fee:t.delivery,total:t.total,status:'pending_whatsapp'};
- const campaignId=checkoutCampaignId();if(campaignId)payload.campaign_id=campaignId;
+ const payload={customer_name:name,customer_phone:phone,customer_area:area,customer_address:address,customer_notes:notes,items,subtotal:t.subtotal,delivery_fee:t.delivery,total:t.total,status:'pending_whatsapp'};
  const hasWeight=items.some(x=>x.price_is_estimated);
- let message='طلب من متجر هايبر المطرية\nرقم الطلب: '+requestId+'\n'+items.map(x=>x.name+' × '+x.quantity+' = '+money(x.line_total)+' جنيه'+(x.price_is_estimated?' (تقديري، والنهائي بعد الوزن)':'')).join('\n')+'\n'+(hasWeight?'إجمالي المنتجات التقديري: ':'إجمالي المنتجات: ')+money(t.subtotal)+' جنيه\nمصاريف التوصيل: '+(t.delivery?money(t.delivery)+' جنيه':'مجاني')+'\n'+(hasWeight?'الإجمالي التقديري قبل الوزن النهائي: ':'الإجمالي النهائي: ')+money(t.total)+' جنيه\nاسم العميل: '+name+'\nالموبايل: '+phone+'\nالمنطقة: '+area+'\nالعنوان: '+address+(notes?'\nملاحظات: '+notes:'')+'\nيرجى تأكيد الوزن الفعلي والسعر النهائي والتوافر والتوصيل.';
- // افتح نافذة واتساب مباشرة من ضغطة المستخدم لتجنب حظر النوافذ المنبثقة على الموبايل.
- let orderSaved=false;
+ let message=items.map(x=>x.name+' × '+x.quantity+' = '+money(x.line_total)+' جنيه'+(x.price_is_estimated?' (تقديري، والنهائي بعد الوزن)':'')).join('\n')+'\n'+(hasWeight?'إجمالي المنتجات التقديري: ':'إجمالي المنتجات: ')+money(t.subtotal)+' جنيه\nمصاريف التوصيل: '+(t.delivery?money(t.delivery)+' جنيه':'مجاني')+'\n'+(hasWeight?'الإجمالي التقديري قبل الوزن النهائي: ':'الإجمالي النهائي: ')+money(t.total)+' جنيه\nاسم العميل: '+name+'\nالموبايل: '+phone+'\nالمنطقة: '+area+'\nالعنوان: '+address+(notes?'\nملاحظات: '+notes:'')+'\nيرجى تأكيد الوزن الفعلي والسعر النهائي والتوافر والتوصيل.';
  const whatsappWindow=window.open('about:blank','_blank');
- sending=true;$('sendButton').disabled=true;setStatus('جارٍ تسجيل الطلب...');
+ sending=true;$('sendButton').disabled=true;updateRecovery();setStatus('جارٍ تسجيل الطلب...');
+ let attempt=null;
  try{
-  if(walletMember){const token=await checkoutToken();if(!token)throw Error('Customer session expired');const saved=await walletApi('/rest/v1/rpc/hyper_customer_checkout',{p_order:payload,p_wallet_amount:walletAmount},token);if(saved?.request_id!==requestId||Number(saved.wallet_reserved)!==walletAmount)throw Error('Order confirmation missing');if(walletAmount>0)message+='\nالتحويشة المحجوزة: '+money(saved.wallet_reserved)+' جنيه\nالمطلوب تحصيله تقديريًا بعد التحويشة: '+money(saved.cash_estimate)+' جنيه (بعد تأكيد الوزن والتوصيل).';}
-  else {if(walletAmount>0)throw Error('Verified account required');const response=await fetch(SUPABASE_URL+'/rest/v1/store_order_requests',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});if(!response.ok)throw Error('HTTP '+response.status+' '+(await response.text()).slice(0,180));}
-  orderSaved=true;clearCheckoutCampaign();setStatus('تم تسجيل طلب مبدئي. افتح واتساب وأرسل الرسالة لتأكيد استلامه.');
+  const fingerprint=await checkoutFingerprint(payload,walletMember,walletAmount);
+  if(retryAttempt&&retryAttempt.hash!==fingerprint){if(whatsappWindow&&!whatsappWindow.closed)whatsappWindow.close();setStatus('البيانات تغيرت عن المحاولة السابقة. تحقق منها أولًا ثم اختر بدء طلب جديد إذا كنت تقصد طلبًا مستقلًا.');return;}
+  attempt=retryAttempt||{id:crypto.randomUUID(),key:crypto.randomUUID(),hash:fingerprint,member:walletMember,wallet:walletAmount,campaign:checkoutCampaignId(),saved:false};
+  persistRetry(attempt);payload.request_id=attempt.id;if(attempt.campaign)payload.campaign_id=attempt.campaign;
+  const token=attempt.member?await checkoutToken():null;if(attempt.member&&!token)throw Error('Session expired');
+  const saved=await walletApi('/rest/v1/rpc/hyper_checkout_v2',{p_order:payload,p_wallet_amount:walletAmount,p_retry_key:attempt.key,p_member:attempt.member},token);
+  if(saved?.request_id!==attempt.id||Number(saved.wallet_reserved)!==walletAmount)throw Error('Order confirmation missing');
+  persistRetry({...attempt,saved:true});clearCheckoutCampaign();
+  if(saved.can_open_whatsapp!==true){if(whatsappWindow&&!whatsappWindow.closed)whatsappWindow.close();setStatus('الطلب مسجل بالفعل لكن حالته أو حجز التحويشة تغيّر. تواصل مع الهايبر برقم الطلب '+attempt.id+'.');return;}
+  message='طلب من متجر هايبر المطرية\nرقم الطلب: '+attempt.id+'\n'+message;
+  if(walletAmount>0)message+='\nالتحويشة المحجوزة: '+money(saved.wallet_reserved)+' جنيه\nالمطلوب تحصيله تقديريًا بعد التحويشة: '+money(saved.cash_estimate)+' جنيه (بعد تأكيد الوزن والتوصيل).';
+  setStatus('تم تسجيل الطلب بنفس المرجع. افتح واتساب وأرسل الرسالة لتأكيد استلامه.');
   const link=WHATSAPP_URL+encodeURIComponent(message);
   if(whatsappWindow&&!whatsappWindow.closed)whatsappWindow.location.href=link;else window.location.href=link;
- }catch(error){console.error('Order save failed:',error);if(whatsappWindow&&!whatsappWindow.closed)whatsappWindow.close();setStatus('تعذر تسجيل الطلب في قاعدة البيانات. لم يتم إرسال الطلب. حاول مرة أخرى أو تواصل مع خدمة العملاء.');alert('تعذر تسجيل الطلب حاليًا. لم يتم إرسال الطلب إلى واتساب. حاول مرة أخرى.');}
- finally{sending=false;$('sendButton').disabled=false;if(walletMember&&orderSaved){$('walletAmount').value='0';loadCheckoutWallet();}}
+ }catch{if(whatsappWindow&&!whatsappWindow.closed)whatsappWindow.close();setStatus(attempt?'لم يصل تأكيد التسجيل. قد يكون الطلب محفوظًا؛ أعد المحاولة بنفس البيانات أو تحقق من الطلب السابق.':'تعذر تجهيز الطلب. حاول مرة أخرى.');}
+ finally{sending=false;$('sendButton').disabled=false;updateRecovery();}
 }
+
 async function fetchTable(path){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{apikey:SUPABASE_KEY}});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
 async function loadCategories(){try{categories=await fetchTable('categories?select=id,name&is_active=eq.true&order=id.asc');renderCategories();renderCategoryDetail();renderProducts();}catch(e){console.error('Categories error:',e);}}
 async function loadSubcategories(){try{subcategories=await fetchTable('subcategories?select=id,name,category_id&order=id.asc');renderCategories();renderCategoryDetail();renderProducts();}catch(e){console.error('Subcategories error:',e);}}
 async function loadProducts(){try{const data=await fetchTable('products?select=*&is_active=eq.true&order=id.asc');if(!Array.isArray(data)||data.some(p=>!Number.isSafeInteger(p.id)||p.id<=0))throw Error('Invalid product IDs');products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,category_id:p.category_id,subcategory_id:p.subcategory_id,price:Number(p.price),old_price:p.old_price??p.original_price??p.compare_at_price??null,sales_count:p.sales_count??null,unit:p.unit||'piece',image:p.image_url||''})));cart=[];refresh();}catch(e){console.error('Products error:',e);}}
 if(walletPreview){$('sendButton').disabled=true;$('sendButton').textContent='معاينة فقط — إرسال الطلب معطل';}
-refresh();loadCategories();loadSubcategories();loadProducts();
+updateRecovery();refresh();loadCategories();loadSubcategories();loadProducts();
 </script>
 </body></html>
