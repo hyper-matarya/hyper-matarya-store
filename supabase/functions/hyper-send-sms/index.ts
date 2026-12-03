@@ -11,10 +11,13 @@ function normalizePhone(value){
   return /^\+201[0125][0-9]{8}$/.test(p)?p:null;
 }
 function providerConfig(){
-  // No provider is selected by default. A separate explicit configuration is required.
+  // Explicit activation required; never infer production from existing credentials.
   if(Deno.env.get("HYPER_SMS_LIVE")!=="true"||Deno.env.get("HYPER_SMS_PROVIDER")!=="smsmisr")return null;
-  const username=Deno.env.get("SMSMISR_USERNAME"),password=Deno.env.get("SMSMISR_PASSWORD"),sender=Deno.env.get("SMSMISR_SENDER_TOKEN");
-  return username&&password&&sender?{username,password,sender}:null;
+  if(Deno.env.get("SMSMISR_ENVIRONMENT")!=="1")return null;
+  const username=Deno.env.get("SMSMISR_USERNAME"),password=Deno.env.get("SMSMISR_PASSWORD"),sender=Deno.env.get("SMSMISR_SENDER_TOKEN"),template=Deno.env.get("SMSMISR_TEMPLATE_TOKEN");
+  // Confirm OTP-specific success code against account API documentation first.
+  const successCode=Deno.env.get("SMSMISR_OTP_SUCCESS_CODE");
+  return username&&password&&sender&&template&&successCode==="4901"?{username,password,sender,template,successCode}:null;
 }
 async function authorize(eventId,phone){
   const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -27,15 +30,17 @@ async function authorize(eventId,phone){
   const d=await r.json();
   return d?.allowed===true;
 }
+function buildOtpForm(cfg,phone,otp,environment){
+  if(environment!=="1"&&environment!=="2")throw Error("Invalid provider environment");
+  if(!/^\+201[0125][0-9]{8}$/.test(phone)||typeof otp!=="string"||!/^\d{6}$/.test(otp))throw Error("Invalid OTP request");
+  return new URLSearchParams({environment,username:cfg.username,password:cfg.password,sender:cfg.sender,mobile:phone.slice(1),template:cfg.template,otp});
+}
 async function sendSmsMisr(cfg,phone,otp){
-  // The documented SMS API accepts caller-generated message text; Supabase owns OTP verification.
-  // GSM-7 English text keeps the message in a single segment.
-  const form=new URLSearchParams({environment:"1",username:cfg.username,password:cfg.password,sender:cfg.sender,
-    mobile:phone.slice(1),language:"1",message:"Hyper Matarya verification code: "+otp+". Do not share this code."});
-  const r=await fetch("https://smsmisr.com/api/SMS/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:form,signal:AbortSignal.timeout(2500)});
+  const form=buildOtpForm(cfg,phone,otp,"1");
+  const r=await fetch("https://smsmisr.com/api/OTP/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:form,signal:AbortSignal.timeout(2500)});
   if(!r.ok)throw Error("Provider rejected request");
   const d=await r.json();
-  if(String(d?.code)!=="1901"||!d?.SMSID)throw Error("Provider did not accept SMS");
+  if(String(d?.code)!==cfg.successCode||!d?.SMSID)throw Error("Provider did not accept OTP");
 }
 Deno.serve(async(req)=>{
   if(req.method!=="POST")return reply(405,"Method not allowed");
