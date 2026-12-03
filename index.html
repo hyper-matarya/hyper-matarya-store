@@ -350,21 +350,19 @@ function currentCampaign(){
  if(walletPreview)return null;
  const q=new URLSearchParams(location.search);
  if(q.has('campaign')){
-   const code=q.get('campaign');
-   try{if(campaignUuid.test(code||'')){sessionStorage.setItem(campaignKey,JSON.stringify({code:code.toLowerCase(),until:Date.now()+86400000}));}else sessionStorage.removeItem(campaignKey);}catch{}
-   // Track only a valid campaign code, never customer identity or advertising cookies.
-   return campaignUuid.test(code||'')?code.toLowerCase():null;
+   const code=q.get('campaign'),s=campaignUuid.test(code||'')?{code:code.toLowerCase(),until:Date.now()+86400000}:null;
+   try{if(s)sessionStorage.setItem(campaignKey,JSON.stringify(s));else sessionStorage.removeItem(campaignKey);}catch{}
+   // Remove consumed landing parameter; preserve unrelated parameters.
+   try{const url=new URL(location.href);url.searchParams.delete('campaign');history.replaceState(history.state,'',url.href);}catch{}
+   return s;
  }
- try{const s=JSON.parse(sessionStorage.getItem(campaignKey)||'null');if(s&&campaignUuid.test(s.code||'')&&Number.isFinite(s.until)&&s.until>Date.now())return s.code.toLowerCase();sessionStorage.removeItem(campaignKey);}catch{}
+ try{const s=JSON.parse(sessionStorage.getItem(campaignKey)||'null');if(s&&campaignUuid.test(s.code||'')&&Number.isFinite(s.until)&&s.until>Date.now())return s;sessionStorage.removeItem(campaignKey);}catch{}
  return null;
 }
 let checkoutCampaign=currentCampaign();
-function checkoutCampaignId(){
- // The current tab's landing code is retained for a maximum of 24 hours.
- try{const s=JSON.parse(sessionStorage.getItem(campaignKey)||'null');if(s&&s.code===checkoutCampaign&&s.until<=Date.now()){sessionStorage.removeItem(campaignKey);checkoutCampaign=null;}}catch{}
- return checkoutCampaign;
-}
+function checkoutCampaignId(){if(checkoutCampaign&&checkoutCampaign.until>Date.now())return checkoutCampaign.code;clearCheckoutCampaign();return null;}
 function clearCheckoutCampaign(){checkoutCampaign=null;try{sessionStorage.removeItem(campaignKey);}catch{}}
+
 
 const WALLET_SESSION_KEY='hyper_customer_session_v1';
 let checkoutWalletState={mode:walletPreview?'demo':'off',available:walletPreview?50:0,phone:null,redeem:walletPreview},walletLoadBusy=false;
