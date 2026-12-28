@@ -11,3 +11,27 @@ self.addEventListener('fetch', event => {
     {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}
   )));
 });
+
+self.addEventListener('push',event=>{
+  let data={};
+  try{data=event.data?.json()||{}}catch{}
+  const title=typeof data.title==='string'?data.title.slice(0,120):'تنبيه جديد';
+  const scope=self.registration.scope;
+  event.waitUntil(self.registration.showNotification(title,{
+    body:'افتح تطبيق إدارة الهايبر للاطلاع على التفاصيل.',
+    icon:scope+'icon-192.png',
+    badge:scope+'icon-192.png',
+    tag:typeof data.tag==='string'?data.tag.slice(0,80):'hm-staff-alert',
+    dir:'rtl',lang:'ar',data:{url:scope+'?alerts=1'}
+  }));
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const scope=self.registration.scope;
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const existing=windows.find(c=>c.url.startsWith(scope));
+    if(existing){existing.postMessage({type:'hm-staff-open-alerts'});await existing.focus();}
+    else await self.clients.openWindow(scope+'?alerts=1');
+  })());
+});
