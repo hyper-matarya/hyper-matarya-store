@@ -47,6 +47,55 @@ dialog{border:none;border-radius:14px;width:min(92vw,600px);padding:18px;box-sha
 @media(max-width:400px){header{gap:5px}.identity .who{display:none}.fields{grid-template-columns:1fr}.pagetop{align-items:center}.pagetop h1{font-size:22px}.pagetop .btn{font-size:12px;padding:8px}.card{padding:13px}}
 .task-tabs{gap:8px;flex-wrap:wrap}.task-tabs .btn{flex:1;min-width:140px}.task-group summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}.task-group summary::-webkit-details-marker{display:none}.task-group summary::after{content:'＋';color:var(--green);font-weight:bold}.task-group[open] summary::after{content:'−'}.task-group summary h2{margin:0}.task-group-body{padding-top:12px}.task-counts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}.report-note{padding:10px 0;border-top:1px solid var(--line)}.report-note p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}.report-item .btn{margin-top:8px}
 .daily-person h3{font-size:15px;margin:16px 0 6px}.daily-summary-line{display:block;margin-top:6px;line-height:1.6}.daily-att-row,.daily-task{padding:9px 0;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.daily-att-row span{flex:1;min-width:110px}.daily-task small{display:block;overflow-wrap:anywhere}.daily-task b{overflow-wrap:anywhere}.daily-metrics{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.daily-subhead{font-weight:bold;margin:10px 0}.daily-extra{margin-top:10px}.daily-extra summary{font-weight:bold;cursor:pointer}.daily-note{padding:8px 10px;background:var(--light);border-radius:8px;margin:6px 0;overflow-wrap:anywhere}.daily-note p{margin:4px 0;white-space:pre-wrap}
+
+/* Compact task workspace — the list is the overview; details open separately. */
+.mobile-nav{display:none}
+.task-mode-tabs{display:flex;gap:7px;align-items:stretch;margin:0 0 16px}
+.task-mode-tabs .btn{border-radius:999px;flex:1;min-width:0;padding:9px 10px;font-size:14px;font-weight:600;white-space:normal;line-height:1.3}
+.task-mode-tabs .btn.primary{background:var(--green-deep);border-color:var(--green-deep)}
+.task-list{display:grid;gap:10px;margin-bottom:16px}
+.task-person-row{width:100%;text-align:right;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:82px;border:1px solid var(--line);border-radius:15px;background:#fff;padding:14px 16px;color:var(--ink);box-shadow:0 1px 3px #1c272006}
+.task-person-row:hover{border-color:#8ac093}
+.task-person-name{display:block;font-size:17px;line-height:1.4;font-weight:bold;overflow-wrap:anywhere}
+.task-person-job{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.task-person-info{min-width:0;flex:1}
+.task-person-stat{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.task-person-stat .pill{font-size:13px;padding:6px 11px}
+.task-review-hint{font-size:11px;color:var(--green-deep);font-weight:bold}
+.task-link-hint{font-size:11px;color:var(--muted)}
+.task-list-caption{margin:0 2px 10px;color:var(--muted);font-size:12px}
+.task-detail-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:14px}
+.task-detail-head h2{font-size:21px;margin:0}
+.task-back{margin:0 0 12px}
+.task-inline-actions{margin:14px 0}
+.task-filter{box-shadow:none;padding:12px 14px}
+.task-filter summary{font-size:13px;font-weight:bold;color:var(--green-deep);cursor:pointer}
+.task-filter[open] summary{margin-bottom:12px}
+.task-template-list .item{padding:12px 0}
+@media(max-width:850px){
+  .shell aside{display:none}
+  .shell main{padding:18px 13px calc(90px + env(safe-area-inset-bottom));max-width:100%}
+  .pagetop.tasks-head{margin-bottom:14px;align-items:flex-start}
+  .tasks-head .eyebrow{display:none}
+  .tasks-head h1{font-size:25px;line-height:1.4}
+  .tasks-head .muted{font-size:12px}
+  .tasks-head .btn{min-height:34px;padding:6px 9px;font-size:12px}
+  .task-mode-tabs{gap:6px}
+  .task-mode-tabs .btn{min-height:38px;padding:9px 5px;font-size:clamp(11px,3.2vw,14px)}
+  .task-person-row{min-height:78px;padding:12px 14px}
+  .mobile-nav{position:fixed;bottom:0;inset-inline:0;z-index:30;display:flex;justify-content:space-around;align-items:stretch;background:white;border-top:1px solid var(--line);box-shadow:0 -3px 14px #1c27200a;padding:5px 4px calc(5px + env(safe-area-inset-bottom));gap:3px;overflow:visible}
+  .mobile-nav .mobile-nav-btn,.mobile-nav .mobile-more>summary{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:51px;min-width:0;flex:1;font-size:11px;line-height:1.4;padding:6px 2px;text-align:center;white-space:nowrap;font-weight:600;border-radius:9px;cursor:pointer;list-style:none}
+  .mobile-nav .mobile-nav-btn.active,.mobile-nav .mobile-more.active>summary{color:var(--green-deep);background:var(--light)}
+  .mobile-nav .mobile-symbol{font-size:18px;line-height:1.2}
+  .mobile-more{flex:1;min-width:0;display:flex}
+  .mobile-more>summary{width:100%}
+  .mobile-more>summary::-webkit-details-marker{display:none}
+  .mobile-more-menu{position:absolute;bottom:calc(66px + env(safe-area-inset-bottom));left:8px;right:8px;max-height:min(55vh,420px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 35px #1c27202c}
+  .mobile-more-menu .navBtn{display:flex;width:100%;padding:12px;min-height:42px;text-align:right}
+  .mobile-more-menu .navBtn.active{box-shadow:inset -3px 0 var(--green)}
+  .mobile-more-menu .navBtn .symbol{flex:none}
+}
+@media(max-width:360px){.tasks-head h1{font-size:21px}.task-person-stat .pill{font-size:12px;padding:5px 8px}.task-person-name{font-size:16px}.mobile-nav .mobile-nav-btn,.mobile-nav .mobile-more>summary{font-size:10px}}
 </style>
 </head>
 <body>
@@ -123,11 +172,19 @@ let retCos=[],returns=[],retError='',retTab='pending';
 const navItems=[['home','⌂','اليوم'],['tasks','✓','متابعة المهام'],['daily','☑','المهام اليومية'],['taskreports','▤','تقارير المهام'],['counts','▦','الجرد'],['returns','↩','باسكت المرتجعات'],['ideas','◇','التطوير'],['team','♟','الموظفون'],['schedule','▦','المواعيد والإجازات'],['reports','▤','التقارير'],['marketing','★','التسويق']];
 const titleMap={returns:'باسكت المرتجعات',home:'متابعة اليوم',tasks:'متابعة تنفيذ المهام',taskreports:'تقارير متابعة الموظفين',daily:'المهام اليومية الثابتة',counts:'الجرد التشغيلي',ideas:'أفكار التطوير',team:'إدارة الموظفين',schedule:'المواعيد والإجازات',reports:'تقارير التشغيل والحضور',marketing:'المحتوى والعروض'};
 const subMap={returns:'متابعة المرتجعات حسب الشركة وسجل ما تم تسليمه',home:'الحضور والمهام في مكان واحد',tasks:'مهام كل موظف وتسليماته ومراجعتها',taskreports:'الإيجابيات والسلبيات وما يحتاج متابعة',daily:'تحديد المهام المتكررة لكل موظف عند تسجيل الحضور',counts:'سجل العد الفعلي للأصناف بدون تعديل مخزون المتجر',ideas:'اقتراحات الفريق ومتابعة تنفيذها',team:'تنظيم الفريق والورديات وتفعيل الحسابات',schedule:'جدول الورديات والإجازات وتغطية البدلاء',reports:'التقرير اليومي المبدئي لكل موظف أو تقرير الحضور حسب الفترة',marketing:'جهز المسودات والعروض وانسخها للنشر'};
+function mobileNav(items){
+ const primaryKeys=manager()?['home','tasks','team','reports']:['home','tasks','counts','returns'];
+ const short={home:'اليوم',tasks:'المهام',team:'الموظفون',reports:'التقارير',counts:'الجرد',returns:'المرتجعات'};
+ const primary=primaryKeys.map(k=>items.find(x=>x[0]===k)).filter(Boolean),extra=items.filter(([k])=>!primaryKeys.includes(k));
+ const button=([k,s,t])=>'<button class="mobile-nav-btn '+(page===k?'active':'')+'" data-page="'+k+'" '+(page===k?'aria-current="page"':'')+'><span class="mobile-symbol" aria-hidden="true">'+s+'</span><span>'+esc(short[k]||t)+'</span></button>';
+ const menu=extra.map(([k,s,t])=>'<button class="navBtn '+(page===k?'active':'')+'" data-page="'+k+'" '+(page===k?'aria-current="page"':'')+'><span class="symbol" aria-hidden="true">'+s+'</span>'+esc(t)+'</button>').join('');
+ return '<nav class="mobile-nav" aria-label="التنقل الرئيسي">'+primary.map(button).join('')+(extra.length?'<details class="mobile-more '+(extra.some(([k])=>k===page)?'active':'')+'"><summary><span class="mobile-symbol" aria-hidden="true">⋯</span><span>المزيد</span></summary><div class="mobile-more-menu">'+menu+'</div></details>':'')+'</nav>';
+}
 function render(){if(!session)return renderAuth();if(!profile||profile.status!=='active')return renderWaiting();$('identity').innerHTML='<div class="who"><b>'+esc(profile.name)+'</b><br><small>'+esc(roleName[profile.role])+'</small></div><button class="btn small" data-action="logout">خروج</button>';
  const items=navItems.filter(([k])=>manager()||!['team','reports','marketing','schedule','daily','taskreports'].includes(k));
  const nav=items.map(([k,s,t])=>'<button class="navBtn '+(page===k?'active':'')+'" data-page="'+k+'" '+(page===k?'aria-current="page"':'')+'><span class="symbol" aria-hidden="true">'+s+'</span>'+t+'</button>').join('');
  const view=({home:homeView,tasks:tasksView,daily:dailyView,taskreports:taskReportsView,counts:countsView,returns:returnsView,ideas:ideasView,team:teamView,schedule:scheduleView,reports:reportView,marketing:marketingView}[page]||homeView)();
- $('app').innerHTML='<div class="shell"><aside><nav aria-label="التنقل">'+nav+'</nav><div class="asideBottom">هايبر المطرية • ميدان المحطة<br>نظام التشغيل الداخلي</div></aside><main><div class="pagetop"><div><div class="eyebrow">'+fmtDate(today())+'</div><h1>'+titleMap[page]+'</h1><p class="muted">'+subMap[page]+'</p></div><button class="btn small" data-action="refresh">↻ تحديث</button></div>'+view+'</main></div>';
+ $('app').innerHTML='<div class="shell"><aside><nav aria-label="التنقل">'+nav+'</nav><div class="asideBottom">هايبر المطرية • ميدان المحطة<br>نظام التشغيل الداخلي</div></aside><main><div class="pagetop '+(page==='tasks'?'tasks-head':'')+'"><div><div class="eyebrow">'+fmtDate(today())+'</div><h1>'+titleMap[page]+'</h1><p class="muted">'+subMap[page]+'</p></div><button class="btn small" data-action="refresh" aria-label="تحديث البيانات">↻ تحديث</button></div>'+view+'</main>'+mobileNav(items)+'</div>';
 }
 function myPunch(){const mine=attendance.filter(x=>x.user_id===myId());const open=mine.find(x=>!x.checked_out);const last=mine.find(x=>x.work_date===today());const x=open||last;const state=open?'وردية مفتوحة':last?'وردية مسجلة':'لم تسجل الحضور';return '<div class="card attHero"><h2>الحضور والانصراف</h2><div class="status">'+state+'</div><p class="muted">موعد الوردية '+esc(profile.shift_start.slice(0,5))+' • سماح '+profile.grace_minutes+' دقائق</p><div class="attDetail"><div><small>الحضور</small><b>'+fmtTime(x?.checked_in)+'</b></div><div><small>الانصراف</small><b>'+fmtTime(x?.checked_out)+'</b></div></div>'+(x&&x.late_minutes>x.grace_minutes?'<p class="notice warn">تأخير '+fmtNum(x.late_minutes)+' دقيقة (السماح '+fmtNum(x.grace_minutes)+')</p>':'')+'<div class="btns"><button class="btn primary" data-action="punch" data-value="in" '+(open?'disabled':'')+'>تسجيل حضور</button><button class="btn danger" data-action="punch" data-value="out" '+(!open?'disabled':'')+'>تسجيل انصراف</button></div><p class="muted" style="margin-top:9px">يُسجّل الوقت من الخادم، وليس من ساعة الهاتف.</p></div>'}
 function taskItem(t,details=true){let mine=t.employee_id===myId(), canReview=canReviewTask(t);return '<div class="item"><div class="itemTop"><div><b>'+esc(t.title)+'</b><p class="muted">'+(t.kind==='clean'?'نظافة':'مهمة')+' · '+(t.template_id?'يومية ثابتة':'تكليف إضافي')+' · '+esc(staffMeta(t.employee_id).name)+' · '+fmtDate(t.due_date)+'</p></div>'+statusPill(t)+'</div>'+(t.employee_note?'<p>'+esc(t.employee_note)+'</p>':'')+(t.submitted_at?'<p class="muted">التسليم: '+fullTime(t.submitted_at)+'</p>':'')+(t.reviewed_at?'<p class="muted">تمت المراجعة '+fullTime(t.reviewed_at)+(manager()&&t.reviewed_by?' بواسطة '+esc(staffMeta(t.reviewed_by).name):'')+'</p>':'')+(t.review_note?'<p class="muted">مراجعة: '+esc(t.review_note)+'</p>':'')+(mine&&manager()&&t.status==='submitted'?'<div class="notice">تم إرسال مهمتك إلى الإدارة للمراجعة؛ لا يمكنك اعتمادها بنفسك.</div>':'')+(details?'<div class="btns">'+(['submitted','approved','rejected'].includes(t.status)?'<button class="btn small" data-action="proof" data-id="'+esc(t.id)+'">عرض الإثبات</button>':'')+'</div>':'')+(details&&mine&&['pending','rejected'].includes(t.status)?'<form data-form="submit-task" data-id="'+esc(t.id)+'" style="margin-top:12px"><label>صورة الإثبات '+(t.requires_photo?'(مطلوبة)':'(اختيارية)')+'<input type="file" accept="image/*" capture="environment" name="photo" '+(t.requires_photo?'required':'')+'></label><label>ملاحظات التنفيذ<textarea name="note" maxlength="500" rows="2" placeholder="أي ملاحظات؟"></textarea></label><button type="submit" class="btn primary">تسليم للمراجعة</button></form>':'')+(details&&manager()&&t.status==='pending'?'<details style="margin-top:10px"><summary>تعديل تكليف هذه الوردية</summary><form data-form="task-edit" data-id="'+esc(t.id)+'" style="padding-top:10px">'+taskFields(t)+'<button class="btn small primary" type="submit">حفظ تعديل هذه المهمة</button></form></details>':'')+(details&&canReview?'<form data-form="review" data-id="'+esc(t.id)+'" style="margin-top:12px"><label>قرار المراجعة<select name="approve"><option value="yes">اعتماد المهمة</option><option value="no">إعادة التنفيذ</option></select></label><label>الملاحظة (مطلوبة عند الإعادة)<textarea name="note" rows="2" maxlength="500"></textarea></label><button type="submit" class="btn primary">حفظ قرار المراجعة</button></form>':'')+'</div>'}
@@ -173,25 +230,58 @@ function taskSort(rows){const rank={submitted:0,rejected:1,pending:2,approved:3}
 function taskHistoryForm(){return '<form data-form="task-history"><div class="fields"><label>عرض المهام المعتمدة من تاريخ<input type="date" name="from" value="'+esc(taskHistoryFrom)+'" max="'+today()+'" required></label><div style="align-self:center"><button class="btn small" type="submit">عرض الفترة</button></div></div><small>المهام غير المعتمدة تظهر دائمًا.</small></form>'}
 function taskAssignForm(selected=''){return '<details class="card task-group"><summary><b>إسناد مهمة إضافية</b></summary><div class="task-group-body"><form data-form="assign"><div class="fields"><label>الموظف<select name="employee" required><option value="">اختر الموظف</option>'+team.filter(p=>p.status==='active').map(p=>{const m=staffMeta(p.user_id);return '<option value="'+esc(p.user_id)+'" '+(p.user_id===selected?'selected':'')+'>'+esc(m.name)+' — '+esc(m.job)+'</option>'}).join('')+'</select></label><label>نوع المهمة<select name="kind"><option value="task">مهمة تشغيل</option><option value="clean">متابعة النظافة</option></select></label><label class="wide">عنوان المهمة أو المنطقة<input name="title" maxlength="160" minlength="2" required placeholder="مثال: تنظيف ثلاجة الألبان"></label><label>الموعد<input type="date" name="date" value="'+today()+'" required></label><label style="align-self:center"><input type="checkbox" name="photo" checked>طلب صورة إثبات</label></div><button class="btn primary" type="submit">إسناد المهمة</button></form></div></details>'}
 function taskStaffList(){const ids=new Set(tasks.map(t=>t.employee_id));team.filter(p=>p.status==='active'&&p.role!=='admin').forEach(p=>ids.add(p.user_id));ids.delete(myId());return [...ids].map(staffMeta).sort((a,b)=>a.name.localeCompare(b.name,'ar'))}
-function taskGroup(meta,rows,allRows,open){const counts=taskCounts(allRows);return '<details class="card task-group" '+(open?'open':'')+'><summary><div><h2>'+esc(meta.name)+'</h2><small>'+esc(meta.job)+'</small><small style="display:block;margin-top:4px">مطلوبة '+counts.pending+' · مراجعة '+counts.submitted+' · معتمدة '+counts.approved+' · إعادة '+counts.rejected+'</small></div><span class="pill">'+rows.length+' مهمة</span></summary><div class="task-group-body">'+
- (meta.role==='employee'&&!meta.linked?'<p class="notice warn">اربط حساب الموظف باسمه في كشف العاملين لتظهر وظيفته الصحيحة ومهامه اليومية الثابتة.</p><button class="btn small soft" data-page="daily">فتح كشف المهام اليومية</button>':'')+
- (meta.role==='employee'&&meta.status==='active'&&!admin()?'<div class="btns" style="margin:8px 0"><button class="btn small soft" data-action="task-report-employee" data-id="'+esc(meta.id)+'">كتابة تقرير للإدارة</button></div>':'')+
- (rows.length?taskSort(rows).map(t=>taskItem(t)).join(''):empty('لا توجد مهام تطابق الاختيار.'))+'</div></details>'}
+function taskOverviewPeople(){
+ const accounts=taskStaffList(),byId=new Map(accounts.map(p=>[p.id,p])),people=[];
+ for(const r of roster){
+  if(r.linked_user_id===myId())continue;
+  if(r.linked_user_id){
+   people.push({...staffMeta(r.linked_user_id),rosterId:r.id});
+   byId.delete(r.linked_user_id);
+  }else people.push({id:'r:'+r.id,rosterId:r.id,name:r.name,job:r.role_label,unlinked:true});
+ }
+ return [...people,...byId.values()];
+}
+function taskModeTabs(reviewCount){
+ const modes=[['team','متابعة الفريق'],['review','بانتظار مراجعتي'],['mine','مهامي']];
+ return '<div class="task-mode-tabs" aria-label="أقسام المهام">'+modes.map(([k,label])=>'<button class="btn '+(taskMode===k?'primary':'')+'" data-action="tasks-mode" data-value="'+k+'" aria-pressed="'+(taskMode===k)+'">'+label+(k==='review'&&reviewCount?' '+fmtNum(reviewCount):'')+'</button>').join('')+'</div>';
+}
+function taskRowsFor(meta,current){
+ const allRows=meta.unlinked?[]:current.filter(t=>t.employee_id===meta.id);
+ const rows=taskMode==='team'&&taskStatus!=='all'?allRows.filter(t=>t.status===taskStatus):allRows;
+ const fixed=meta.rosterId?templates.filter(t=>t.roster_id===meta.rosterId&&t.active):[];
+ return {allRows,rows,fixed};
+}
+function taskPersonRow(meta,current){
+ const {allRows,rows,fixed}=taskRowsFor(meta,current),reviews=allRows.filter(canReviewTask).length;
+ const badge=meta.unlinked?(templateError?'مهام ثابتة':'مهام ثابتة '+fmtNum(fixed.length)):fmtNum(rows.length)+' مهام';
+ const hint=meta.unlinked?'حساب غير مربوط':meta.status&&meta.status!=='active'?memberStates[meta.status]:!meta.linked&&meta.role==='employee'?'حساب غير مربوط بالكشف':'';
+ return '<button class="task-person-row" data-action="task-open-person" data-id="'+esc(meta.id)+'"><span class="task-person-info"><span class="task-person-name">'+esc(meta.name)+'</span><span class="task-person-job">'+esc(meta.job)+'</span>'+(hint?'<span class="task-link-hint">'+esc(hint)+'</span>':'')+'</span><span class="task-person-stat">'+pill(badge,'green')+(!meta.unlinked&&taskMode==='team'&&reviews?'<span class="task-review-hint">'+fmtNum(reviews)+' للمراجعة</span>':'')+'</span></button>';
+}
+function taskFilters(){
+ return '<details class="card task-filter"><summary>الفترة وحالة المهام'+(taskStatus!=='all'?' · '+esc(taskStates[taskStatus]):'')+'</summary><label>حالة المهمة<select data-task-status><option value="all" '+(taskStatus==='all'?'selected':'')+'>كل الحالات</option>'+Object.keys(taskStates).map(k=>'<option value="'+k+'" '+(taskStatus===k?'selected':'')+'>'+taskStates[k]+'</option>').join('')+'</select></label>'+taskHistoryForm()+'</details>';
+}
+function taskPersonDetail(meta,current){
+ const {allRows,rows,fixed}=taskRowsFor(meta,current);
+ const back='<button class="btn small task-back" data-action="task-back-list">‹ العودة إلى الموظفين</button>';
+ const head='<div class="task-detail-head"><div><h2>'+esc(meta.name)+'</h2><p class="muted">'+esc(meta.job)+'</p></div>'+pill(meta.unlinked?(templateError?'مهام ثابتة':fmtNum(fixed.length)+' مهام ثابتة'):fmtNum(rows.length)+' مهام','green')+'</div>';
+ if(meta.unlinked)return back+'<div class="card task-template-list">'+head+'<div class="notice warn">لم يرتبط هذا الاسم بحساب دخول. هذه قائمة المهام اليومية المُعدّة له، وليست مهامًا تم تنفيذها أو تسليمها.</div>'+(templateError?'<div class="notice warn">'+esc(templateError)+'</div>':fixed.map(t=>'<div class="item"><div class="itemTop"><div><b>'+esc(t.title)+'</b><p class="muted">'+(t.kind==='clean'?'نظافة':'تشغيل')+' · '+(t.requires_photo?'صورة مطلوبة':'الصورة اختيارية')+'</p></div>'+pill('مفعّلة','green')+'</div></div>').join('')||empty('لا توجد مهام ثابتة مفعّلة لهذا الاسم.'))+'<button class="btn small primary task-inline-actions" data-action="roster-open" data-id="'+esc(meta.rosterId)+'">إدارة المهام الثابتة وربط الحساب</button></div>';
+ const linkNotice=meta.role==='employee'&&!meta.linked?'<p class="notice warn">اربط حساب الموظف باسمه في كشف العاملين لتظهر وظيفته ومهامه اليومية الثابتة.</p><button class="btn small" data-page="daily">فتح كشف المهام اليومية</button>':'';
+ const reportAction=meta.role==='employee'&&meta.status==='active'&&!admin()?'<button class="btn small soft" data-action="task-report-employee" data-id="'+esc(meta.id)+'">كتابة تقرير للإدارة</button>':'';
+ const fixedAction=meta.rosterId?'<button class="btn small" data-action="roster-open" data-id="'+esc(meta.rosterId)+'">المهام الثابتة</button>':'';
+ return back+'<div class="card">'+head+taskCountPills(taskCounts(allRows))+linkNotice+((reportAction||fixedAction)?'<div class="btns task-inline-actions">'+reportAction+fixedAction+'</div>':'')+'</div>'+(taskMode==='team'?taskFilters():'')+'<div class="card">'+(rows.length?taskSort(rows).map(t=>taskItem(t)).join(''):empty('لا توجد مهام تطابق الاختيار.'))+'</div>'+(taskMode==='team'&&meta.status==='active'?taskAssignForm(meta.id):'');
+}
 function tasksView(){
  const mine=tasks.filter(t=>t.employee_id===myId()),review=tasks.filter(canReviewTask);
  if(!manager())return '<div class="card"><h2>مهامك</h2>'+taskCountPills(taskCounts(mine))+taskHistoryForm()+(taskSort(mine).map(t=>taskItem(t)).join('')||empty('لا توجد مهام بعد.'))+'</div>';
- const people=taskStaffList(),current=taskMode==='review'?review:tasks.filter(t=>t.employee_id!==myId());
- const ownWaiting=mine.filter(t=>t.status==='submitted').length;
+ const controls=taskModeTabs(review.length),ownWaiting=mine.filter(t=>t.status==='submitted').length;
+ if(taskMode==='mine')return controls+'<div class="card"><h2>مهامي الشخصية</h2>'+taskCountPills(taskCounts(mine))+(ownWaiting?'<div class="notice">'+fmtNum(ownWaiting)+' مهمة من مهامك أُرسلت للإدارة للمراجعة.</div>':'')+taskHistoryForm()+(taskSort(mine).map(t=>taskItem(t)).join('')||empty('لا توجد مهام شخصية.'))+'</div>';
+ const current=taskMode==='review'?review:tasks.filter(t=>t.employee_id!==myId());
+ const people=taskMode==='review'?taskStaffList().filter(p=>current.some(t=>t.employee_id===p.id)).map(p=>({...p,rosterId:roster.find(r=>r.linked_user_id===p.id)?.id})):taskOverviewPeople();
  if(taskEmployee!=='all'&&!people.some(p=>p.id===taskEmployee))taskEmployee='all';
- const modes=[['team','متابعة الفريق',tasks.filter(t=>t.employee_id!==myId()).length],['review','بانتظار مراجعتي',review.length],['mine','مهامي الشخصية',mine.length]];
- let controls='<div class="card"><div class="btns task-tabs">'+modes.map(([k,label,n])=>'<button class="btn '+(taskMode===k?'primary':'')+'" data-action="tasks-mode" data-value="'+k+'" aria-pressed="'+(taskMode===k)+'">'+label+' ('+n+')</button>').join('')+'</div>'+ (taskMode==='mine'?'<p class="muted">المهام المسلّمة منك تُراجع بواسطة الإدارة؛ لا تراجع عملك بنفسك.</p>':taskMode==='review'?'<p class="muted">'+(admin()?'مهام المشرفين تُراجع من الإدارة. يمكنك التدخل أيضًا في مراجعة مهام الموظفين عند الحاجة.':'مهام الموظفين التي سلّموها إليك للمراجعة؛ اعتمدي التنفيذ أو اطلبي إعادته.')+'</p>':'<p class="muted">اختر اسم موظف لعرض مهامه فقط، أو افتح بطاقته من القائمة.</p>')+'</div>';
- if(taskMode==='mine')return controls+'<div class="card"><h2>مهامك الشخصية</h2>'+taskCountPills(taskCounts(mine))+(ownWaiting?'<div class="notice">'+ownWaiting+' مهمة من مهامك أُرسلت للإدارة للمراجعة.</div>':'')+taskHistoryForm()+(taskSort(mine).map(t=>taskItem(t)).join('')||empty('لا توجد مهام شخصية.'))+'</div>';
- const options=people.filter(p=>taskMode!=='review'||current.some(t=>t.employee_id===p.id));
- if(taskMode==='review'&&taskEmployee!=='all'&&!options.some(p=>p.id===taskEmployee))taskEmployee='all';
- const visiblePeople=options.filter(p=>taskEmployee==='all'||p.id===taskEmployee);
- const filter='<div class="card"><div class="fields"><label>الموظف<select data-task-employee><option value="all">كل الموظفين</option>'+options.map(p=>'<option value="'+esc(p.id)+'" '+(taskEmployee===p.id?'selected':'')+'>'+esc(p.name)+' — '+esc(p.job)+'</option>').join('')+'</select></label>'+(taskMode==='team'?'<label>حالة المهمة<select data-task-status><option value="all">كل الحالات</option>'+Object.keys(taskStates).map(k=>'<option value="'+k+'" '+(taskStatus===k?'selected':'')+'>'+taskStates[k]+'</option>').join('')+'</select></label>':'')+'</div>'+(taskMode==='team'?taskHistoryForm():'')+'</div>';
- let groups=visiblePeople.map(meta=>{const allRows=current.filter(t=>t.employee_id===meta.id);const rows=taskMode==='team'&&taskStatus!=='all'?allRows.filter(t=>t.status===taskStatus):allRows;return taskGroup(meta,rows,allRows,taskMode==='review'||taskEmployee!=='all'||visiblePeople.length===1)}).join('');
- return controls+filter+(groups||'<div class="card">'+empty(taskMode==='review'?'لا يوجد تسليم من موظف آخر يحتاج مراجعتك حاليًا.':'لا توجد مهام للموظف المختار.')+'</div>')+(taskMode==='team'?taskAssignForm(taskEmployee==='all'?'':taskEmployee):'');
+ const selected=people.find(p=>p.id===taskEmployee);
+ if(selected)return controls+taskPersonDetail(selected,current);
+ const caption=taskMode==='review'?'التسليمات التي تحتاج إلى قرار مراجعتك.':'المهام المعتمدة منذ '+fmtDate(taskHistoryFrom)+'، وغير المعتمدة كلها.'+(taskStatus!=='all'?' · '+taskStates[taskStatus]:'');
+ return controls+(rosterError&&taskMode==='team'?'<div class="notice warn">تعذر تحميل كشف العاملين: '+esc(rosterError)+'</div>':'')+'<p class="task-list-caption">'+esc(caption)+'</p><div class="task-list">'+(people.length?people.map(p=>taskPersonRow(p,current)).join(''):empty(taskMode==='review'?'لا يوجد تسليم يحتاج مراجعتك حاليًا.':'لا يوجد موظفون في الكشف أو الحسابات.'))+'</div>'+(taskMode==='team'?taskFilters()+taskAssignForm():'');
 }
 function taskReportItem(r){const m=staffMeta(r.employee_id),s={pending:r.pending_count,submitted:r.submitted_count,approved:r.approved_count,rejected:r.rejected_count};return '<div class="item report-item"><div class="itemTop"><div><b>'+esc(m.name)+'</b><p class="muted">'+esc(m.job)+' · '+fmtDate(r.report_date)+'</p><small>أعده: '+esc(staffMeta(r.author_id).name)+' · '+fullTime(r.created_at)+'</small></div>'+pill('أُرسل للإدارة','green')+'</div>'+taskCountPills(s)+(r.positives?'<div class="report-note"><b>الإيجابيات</b><p>'+esc(r.positives)+'</p></div>':'')+(r.negatives?'<div class="report-note"><b>السلبيات ونقاط التحسين</b><p>'+esc(r.negatives)+'</p></div>':'')+(r.next_steps?'<div class="report-note"><b>الإجراء المطلوب</b><p>'+esc(r.next_steps)+'</p></div>':'')+'<button class="btn small" data-action="task-open-employee" data-id="'+esc(r.employee_id)+'">متابعة مهام الموظف</button></div>'}
 function taskReportsView(){
@@ -340,12 +430,14 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]
  await loadData();toast('تم الحفظ');
 })});
 document.addEventListener('change',e=>{if(busy||!manager())return;if(e.target.matches('[data-template-employee]')){templateEmployee=e.target.value;render()}else if(e.target.matches('[data-task-employee]')){taskEmployee=e.target.value;render()}else if(e.target.matches('[data-task-status]')){taskStatus=e.target.value;render()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action],[data-page]');if(!b)return;if(b.dataset.page){if(!busy){if(b.dataset.page==='reports'&&manager()){openDailyReport(b,true);return}page=b.dataset.page;render();window.scrollTo(0,0)}return}const a=b.dataset.action,id=b.dataset.id,v=b.dataset.value;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action],[data-page]');if(!b)return;if(b.dataset.page){if(!busy){if(b.dataset.page==='reports'&&manager()){openDailyReport(b,true);return}page=b.dataset.page;if(page==='tasks'){taskMode=manager()?'team':'mine';taskEmployee='all';taskStatus='all'}render();window.scrollTo(0,0)}return}const a=b.dataset.action,id=b.dataset.id,v=b.dataset.value;
  if(a==='open-daily-report'){openDailyReport(b,true);return}
  if(a==='report-tab'){if(!busy&&manager()){if(v==='daily')openDailyReport(b,false);else if(v==='attendance'){reportTab='attendance';render();window.scrollTo(0,0)}}return}
  if(a==='daily-report-filter'){if(!busy&&manager()&&['all','attention'].includes(v)){dailyReportOnlyAttention=v==='attention';render()}return}
  if(a==='copy-daily-report'){if(!busy&&manager()&&dailyReportData){run(b,async()=>{await navigator.clipboard.writeText(dailyReportText());toast('تم نسخ ملخص التقرير')},{rerender:false})}return}
  if(a==='tasks-mode'){if(!busy&&['team','review','mine'].includes(v)){taskMode=manager()?v:'mine';taskEmployee='all';taskStatus='all';page='tasks';render();window.scrollTo(0,0)}return}
+ if(a==='task-open-person'){if(!busy&&manager()){taskEmployee=id;page='tasks';render();window.scrollTo(0,0)}return}
+ if(a==='task-back-list'){if(!busy&&manager()){taskEmployee='all';render();window.scrollTo(0,0)}return}
  if(a==='task-report-employee'){if(!busy&&manager()&&!admin()){taskReportEmployee=id;page='taskreports';render();window.scrollTo(0,0)}return}
  if(a==='task-open-employee'){if(!busy&&manager()){taskMode='team';taskEmployee=id;taskStatus='all';page='tasks';render();window.scrollTo(0,0)}return}
  if(a==='ret-tab'){if(!busy&&['pending','archive'].includes(v)){retTab=v;render()}return}
