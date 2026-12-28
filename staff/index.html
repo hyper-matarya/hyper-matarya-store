@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#258f31">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://mysycmmwpzgvyevclwvn.supabase.co; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://mysycmmwpzgvyevclwvn.supabase.co; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>هايبر المطرية | إدارة التشغيل</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة الهايبر">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--red:#e50f1c;--green:#258f31;--green-deep:#176326;--ink:#1c2720;--muted:#69766e;--line:#dce7df;--bg:#f3f7f4;--white:#fff;--light:#eaf5ec;--radius:15px}
 *{box-sizing:border-box}
@@ -372,6 +378,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action],[d
 });
  document.getElementById('modal').addEventListener('close',()=>$('modalBody').textContent='');
 (async()=>{try{const hash=new URLSearchParams(location.hash.slice(1));if(hash.get('access_token')&&hash.get('refresh_token')){setSession({access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token'),expires_in:Number(hash.get('expires_in'))||3600});history.replaceState(null,'',location.pathname+location.search)}else{if(hash.has('error')||hash.has('error_code')){authMessage='رابط التأكيد غير صالح أو انتهت صلاحيته. إذا كنت قد أكدت بريدك بالفعل، سجل الدخول. وإلا اطلب إعادة إرسال رسالة التأكيد.';history.replaceState(null,'',location.pathname+location.search)}try{session=JSON.parse(sessionStorage.getItem(STORE))}catch{}}if(session)await loadData();render()}catch(e){clearSession();render();toast(readable(e),true)}})();
+</script>
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
