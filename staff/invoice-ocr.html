@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src blob:; connect-src https://cdn.jsdelivr.net https://tessdata.projectnaptha.com blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<title>قراءة الفاتورة محليًا</title>
+</head><body><p id="status">جارٍ تهيئة قارئ الفاتورة</p>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" crossorigin="anonymous"></script>
+<script>
+'use strict';
+const parentOrigin=new URL(location.href).origin;
+let started=false;
+const notify=data=>{if(parent!==window)parent.postMessage(data,parentOrigin)};
+document.getElementById('status').textContent=window.Tesseract?'قارئ الفاتورة جاهز':'تعذر تحميل مكتبة القراءة';
+notify({type:'ocr-ready'});
+window.addEventListener('message',async e=>{
+ if(e.source!==parent||e.origin!==parentOrigin||e.data?.type!=='ocr-start'||started||!(e.data.blob instanceof Blob)||e.data.blob.size>6*1024*1024)return;
+ started=true;let worker;
+ try{
+  if(!window.Tesseract)throw new Error('OCR library unavailable');
+  worker=await Tesseract.createWorker(['ara','eng'],1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',langPath:'https://tessdata.projectnaptha.com/4.0.0',cacheMethod:'none',logger:m=>{if(m.status==='recognizing text')notify({type:'ocr-progress',progress:m.progress})}});
+  const r=await worker.recognize(e.data.blob);
+  notify({type:'ocr-result',text:r.data.text});
+ }catch(err){notify({type:'ocr-error'});}
+ finally{try{await worker?.terminate()}catch{}}
+});
+</script></body></html>
